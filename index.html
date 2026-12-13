@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030e1e">
+<title>Рентген доброго сердца</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff365a' d='M16 30C-16 9 9 -5 16 7C23 -5 48 9 16 30'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#60f6ff;--back:#030e1e;--pad:clamp(18px,3.8vw,76px);--edge:clamp(16px,3vh,36px)}
+body{margin:0;color:white;background:var(--back);font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .18s,transform .15s,box-shadow .18s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0}
+button:active{transform:scale(.965)}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top) + var(--edge)) max(env(safe-area-inset-right),var(--pad)) calc(env(safe-area-inset-bottom) + var(--edge) + 10px) max(env(safe-area-inset-left),var(--pad));background:radial-gradient(ellipse 52% 72% at 50% 46%,#09496a 0%,#062944 44%,#041529 76%,#030f20 100%)}
+#feed,#still,.shade,.grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#feed,#still{object-fit:cover;opacity:0;z-index:-3}#still{touch-action:none}.photo #still{opacity:1}.photo #stage{touch-action:none;cursor:move}.photo #meter{display:none!important}.photo #scope{cursor:move!important}
+.live #feed{opacity:1}
+.shade{z-index:-2;background:linear-gradient(180deg,#031226b8,transparent 23%,transparent 70%,#020e20c7)}
+.live .shade{background:linear-gradient(180deg,#000e21c9,transparent 24%,transparent 64%,#010d20de 98%),#00132919}
+.grid{z-index:-1;background-image:linear-gradient(#3ebaff14 1px,transparent 1px),linear-gradient(90deg,#3ebaff14 1px,transparent 1px);background-size:clamp(32px,4vw,62px) clamp(32px,4vw,62px);background-position:50% 50%;mask-image:radial-gradient(ellipse 62% 56%,#000 46%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 62% 56%,#000 46%,transparent 100%)}
+.live .grid{opacity:0}
+header,nav,h1,.row{display:flex;align-items:center}header{justify-content:space-between;z-index:4;gap:10px}
+h1{font-size:clamp(20px,1.9vw,31px);letter-spacing:-.045em;line-height:1.07;font-weight:720;gap:14px;margin:0}
+#logo{width:clamp(40px,3.5vw,56px);height:auto;color:var(--a);filter:drop-shadow(0 0 9px #57ddff36)}
+nav{gap:12px}
+.round,.second{background:#10263cc2;border:1px solid #bcf6ff38;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.round{width:46px;height:46px;border-radius:50%}
+.round .icon{width:22px;height:22px}
+#stage{position:relative;min-height:0;container-type:size;display:grid;place-items:center;margin:10px 0}
+#scope{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,80vh);width:min(99cqw,123cqh);aspect-ratio:1.27;max-height:100%;display:grid;place-items:center;isolation:isolate;--w:min(99cqw,123cqh);--h:calc(var(--w) / 1.27);color:var(--a)}
+#target{position:absolute;inset:0;border-radius:8%;pointer-events:none}
+.corner{position:absolute;width:7%;aspect-ratio:1;top:0;left:0;border-color:var(--a);border-style:solid;border-width:clamp(3px,.5cqh,5px) 0 0 clamp(3px,.5cqh,5px);border-radius:34% 0 0;filter:drop-shadow(0 0 6px #51ecff80)}
+.corner:nth-child(2){left:auto;right:0;transform:rotate(90deg)}
+.corner:nth-child(3){top:auto;bottom:0;transform:rotate(-90deg)}
+.corner:nth-child(4){inset:auto 0 0 auto;transform:rotate(180deg)}
+.ruler{position:absolute;top:20%;bottom:20%;width:2.2%;left:0;opacity:.65;background:repeating-linear-gradient(0deg,transparent 0 calc(10% - 1.5px),#85ecff 0 10%) left center/100% 100% no-repeat,repeating-linear-gradient(0deg,transparent 0 calc(2% - 1px),#85ecff99 0 2%) left center/44% 100% no-repeat}
+.ruler.r{left:auto;right:0;transform:scaleX(-1)}
+.bones,.outline,.mist{position:absolute;width:100%;height:127%;top:-13.5%;left:0;pointer-events:none}
+.mist{background:radial-gradient(ellipse closest-side,#001631fb 0%,#001631ce 71%,#00325900 100%);opacity:0}
+.bones{object-fit:contain;mix-blend-mode:screen;filter:url(#glass) hue-rotate(11deg) saturate(.92);opacity:.88;-webkit-mask-image:linear-gradient(transparent 2%,black 18%,black 71%,transparent 94%);mask-image:linear-gradient(transparent 2%,black 18%,black 71%,transparent 94%)}
+.outline{opacity:0;stroke:#e3ffff;stroke-dasharray:12 9;stroke-width:3;fill:#09264025;filter:drop-shadow(0 1px 5px #002335)}
+.live #scope{isolation:auto}.live .mist{width:128%;left:-14%;height:145%;top:-22.5%}
+.live .bones{opacity:1}
+.live #stage{isolation:auto}
+#app[data-state=aim] .outline{opacity:.94}
+#app[data-state=aim] .bones,#app[data-state=aim] #love,#app[data-state=aim] .glints{opacity:0}
+#app[data-state=aim] #scope{cursor:crosshair}
+#app[data-state=aim] .ruler{opacity:.4}
+#app[data-state=scan] .bones,#app[data-state=scan] .mist{animation:expose 2.15s ease-in-out both}
+#app[data-state=scan] .mist,#app[data-state=result] .mist{opacity:1}
+@keyframes expose{from{clip-path:inset(0 0 90% 0)}to{clip-path:inset(0 0 10% 0)}}
+.laser{position:absolute;top:24%;left:-2%;width:104%;height:2px;background:linear-gradient(90deg,transparent,#4cf4ff 8%,#deffff 50%,#4cf4ff 92%,transparent);box-shadow:0 0 8px #2affff,0 1px 20px #00eaff;animation:sweep 5.2s ease-in-out infinite alternate;pointer-events:none}
+.laser:before{content:'';position:absolute;bottom:0;width:100%;height:calc(var(--h)*.12);background:linear-gradient(transparent,#19eaff33);mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}
+@keyframes sweep{from{top:12%}to{top:86%}}
+#app:not([data-state=home],[data-state=scan]) .laser{display:none}
+#app[data-state=scan] .laser{animation:ray 2.15s ease-in-out both}
+@keyframes ray{from{top:0}to{top:100%}}
+#love{position:absolute;top:51%;left:50%;width:31%;aspect-ratio:1.1;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 12px #fa144dcc) drop-shadow(0 0 34px #ff144c99)}
+#beat{position:absolute;inset:0;animation:beat 1.7s ease-in-out infinite;transform-origin:50% 52%}
+#ruby{width:100%;height:100%;overflow:visible}
+@keyframes beat{0%,34%,100%{transform:scale(1)}9%{transform:scale(1.055)}16%{transform:scale(1.01)}23%{transform:scale(1.033)}}
+#app[data-state=scan] #love{animation:appear .72s 1.04s both}
+@keyframes appear{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}100%{transform:translate(-50%,-50%) scale(1)}}
+#app[data-state=result] #love{width:56%;animation:reveal .55s cubic-bezier(.15,.83,.31,1.2) both}
+@keyframes reveal{from{transform:translate(-50%,-50%) scale(.55)}to{transform:translate(-50%,-50%) scale(1)}}
+#app[data-state=result] #wave{display:none}
+.glints{width:68%;height:85%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.glints i{position:absolute;display:block;width:4%;aspect-ratio:1;background:#efffff;clip-path:polygon(50% 0,62% 36%,100% 50%,63% 62%,50% 100%,37% 63%,0 50%,37% 37%);animation:shine 3s ease-in-out alternate infinite}
+.glints i:nth-child(1){left:19%;top:29%}.glints i:nth-child(2){left:78%;top:18%;width:6%;animation-delay:-2s}.glints i:nth-child(3){left:80%;top:73%;width:3%;animation-delay:-1s}.glints i:nth-child(4){left:23%;top:77%;width:5%;animation-delay:-2.2s}.glints i:nth-child(5){left:89%;top:36%;width:2%}
+@keyframes shine{0%{opacity:.24;transform:scale(.55)}100%{opacity:1;transform:scale(1.1)}}
+#app[data-state=scan] .glints{opacity:0}
+#deed{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding-bottom:7%;color:white;text-shadow:0 2px 6px #8c092e7a;font-size:calc(var(--w)*.040);line-height:1.07;font-weight:760;letter-spacing:-.035em}
+#app[data-state=result] #deed{display:flex;animation:fade .4s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#deed .icon{width:20%;height:22%;stroke-width:1.7;margin-bottom:2%}
+#caption{white-space:pre-line}
+footer{display:grid;justify-items:center;position:relative;z-index:3;gap:clamp(14px,2.5vh,24px)}
+#hint{font-size:clamp(17px,1.46vw,23px);line-height:1.25;font-weight:500;letter-spacing:-.018em;text-align:center;text-wrap:balance;margin:0;color:#eafaff}
+.live #hint,.live h1{text-shadow:0 2px 6px #000b}
+.row{gap:14px;justify-content:center;width:100%}
+.main,.second{border-radius:999px;min-height:62px;padding:0 30px;font-weight:680;letter-spacing:-.015em;font-size:18px}
+.main{color:#002333;background:linear-gradient(#7bfbff,#39e5f4);box-shadow:0 0 27px #00eaff2e,0 3px 15px #021b2f80,inset 0 1px #fff9}
+.main .icon{width:25px;height:25px;stroke-width:2}
+.second{padding:0 24px}
+.second .icon{width:21px}
+#meter{display:none;height:4px;width:144px;border-radius:999px;background:#ffffff42;overflow:hidden;position:absolute;top:-16px}
+#app[data-state=aim].live #meter{display:block}
+#fill{height:100%;background:var(--a);transform:scaleX(0);transform-origin:left center;transition:transform .12s}
+#app[data-state=scan] .main{cursor:default}
+#app[data-state=scan] .main .icon,#app[data-state=loading] .main .icon{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog{background:#0b2239;color:white;border:1px solid #78efff44;border-radius:26px;padding:30px;width:min(430px,91vw);box-shadow:0 24px 100px #0008}
+dialog::backdrop{background:#000c1eca;backdrop-filter:blur(8px)}
+dialog h2{margin:0 0 20px;font-size:24px;letter-spacing:-.03em}
+dialog p,dialog li{font-size:17px;line-height:1.45;margin:12px 0;color:#d9ecf6}
+dialog ol{padding-left:23px}
+dialog li::marker{font-weight:bold;color:var(--a)}
+dialog small{display:block;font-size:15px;line-height:1.4;color:#afd1e6;margin:22px 0}
+dialog .main{min-height:52px;width:100%}
+@media (hover:hover){.main:hover{box-shadow:0 0 36px #00eaff66;filter:brightness(1.08)}.round:hover,.second:hover{background:#21435d}}
+@media(max-aspect-ratio: 4/5){
+ #app{background:radial-gradient(ellipse 85% 58% at 50% 47%,#094563,#05223b 60%,#030f20)}
+ #stage{margin-inline:calc(-1 * var(--pad))}
+ #scope{width:min(89cqw,90cqh);aspect-ratio:.86;--w:min(89cqw,90cqh);--h:calc(var(--w)/.86)}
+ .bones,.mist,.outline{width:110%;height:94.6%;left:-5%;top:2.7%}
+ #love{width:43%}
+ #app[data-state=result] #love{width:82%}
+ #deed{font-size:calc(var(--w)*.060)}
+ .glints{width:106%;height:75%}
+ .corner{width:10%}
+ .laser{width:100%;left:0}
+ .ruler{width:3.6%}
+ @keyframes expose{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+}
+@media(max-width:680px){
+ :root{--pad:18px}
+ h1{font-size:19px;gap:10px;max-width:210px}
+ h1 span{max-width:152px}
+ nav{gap:8px}.round{width:42px;height:42px}
+ .main,.second{font-size:16px;min-height:56px;padding:0 19px;gap:8px}
+ .main .icon{width:22px;height:22px}
+ .row{gap:10px}#hint{max-width:320px}
+ footer{gap:20px}
+}
+@media(max-width:385px){.main,.second{padding:0 13px;font-size:15px}.second .icon{width:17px}.row{gap:7px}h1{font-size:17px;gap:7px}#logo{width:34px}.round{width:38px;height:38px}:root{--pad:12px}}
+@media(max-height:570px) and (orientation:landscape){
+ #app{display:block;padding:0}
+ header{position:absolute;left:18px;top:14px;right:18px;pointer-events:none}
+ nav{pointer-events:auto}
+ h1{font-size:16px;max-width:174px;gap:8px}#logo{width:32px}
+ #stage{position:absolute;inset:8% 32% 8% 4%;margin:0}
+ footer{position:absolute;top:55%;transform:translateY(-50%);right:2%;width:30%;gap:15px}
+ .row{flex-direction:column;gap:9px}
+ .main,.second{min-height:45px;padding:0 12px;gap:6px;font-size:15px;width:100%;max-width:240px}
+ .main .icon,.second .icon{width:19px}
+ #hint{font-size:16px}.round{width:38px;height:38px}
+ .live #feed,.live #still{width:68%;object-position:center}
+ .live .shade{background:linear-gradient(90deg,transparent 55%,#05162b 68%)}
+}
+@media (prefers-reduced-motion:reduce){#beat,.glints i,#app[data-state=home] .laser{animation:none}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<filter id="glass" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 1.2 1.2 0 0"/></filter>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M4 6.5h3l1.8-3h6.4l1.8 3h3c1.2 0 2 .8 2 2v10c0 1.2-.8 2-2 2H4c-1.2 0-2-.8-2-2v-10c0-1.2.8-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5c-1.1.7-1.6 1.1-1.6 2.3M12 17h.01" stroke-width="2.2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.9a1.6 1.6 0 0 1 2.5-1.3L20 10.7a1.55 1.55 0 0 1 0 2.6L8.5 20.4A1.6 1.6 0 0 1 6 19z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><path d="M2 11a10 10 0 0 1 17-6l2 2m0-5v5h-5m6 6a10 10 0 0 1-17 6l-2-2m0 5v-5h5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="scanner" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M2 12h20"/></symbol>
+<symbol id="busy" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .8 6M4 4v6h6"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.2 14q3.8 5.6 7.6 0M9 9h.01m5.99 0h.01" stroke-width="2.1"/></symbol>
+<symbol id="talk" viewBox="0 0 24 24"><path d="M21.5 11c0 5-4.1 8.5-9.5 8.5-1 0-2.1-.1-3-.4L3 21l1.6-5C-.7 9.3 4.6 2.5 12 2.5c5.4 0 9.5 3.5 9.5 8.5Z"/><path d="M12 15C.9 8.1 10.6 5.6 12 9c1.4-3.4 11.1-.9 0 6Z" fill="white" stroke="none"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M3 21l1.5-6L17 2.5a1.5 1.5 0 0 1 2.2 0l2.3 2.3a1.5 1.5 0 0 1 0 2.2L9 19.5zM14 5.5l4.5 4.5M4.5 15 9 19.5M14 21h7"/></symbol>
+<symbol id="pair" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3.5"/><circle cx="17" cy="8" r="3.5"/><path d="M1 20c0-8 12-8 12 0m-1-3c3-5 11-2.5 11 3"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M6 12V6a1.6 1.6 0 0 1 3.2 0v5-7.5a1.6 1.6 0 0 1 3.2 0V11 5a1.6 1.6 0 0 1 3.2 0v7-4.5a1.6 1.6 0 0 1 3.2 0V15c0 9-10.3 9-13 4l-3.5-6c-1-2 1.4-3.3 2.6-2l2.4 2.6M19 2l2 2M2 4l1-2"/></symbol>
+<symbol id="kind" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14.5 2 9a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 22 9c0 5.5-7 9-10 12Z"/></symbol>
+</defs></svg>
+<main id="app" data-state="home">
+<video id="feed" autoplay playsinline muted disablepictureinpicture></video>
+<img id="still" alt="" hidden><input type="file" id="capture" accept="image/*" capture="environment" hidden><div class="shade"></div><div class="grid"></div>
+<header>
+<h1><svg id="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14V8q0-5 5-5h6m20 0h6q5 0 5 5v6M3 34v6q0 5 5 5h6m20 0h6q5 0 5-5v-6"/><path stroke="none" fill="#ff4166" d="M24 38C15 31 8 26 8 18c0-9 12-12 16-4 4-8 16-5 16 4 0 8-7 13-16 20Z"/><path stroke="white" stroke-width="2.4" d="M5 23h12l3-5 5 11 4-8 2 2h12"/></svg><span>Рентген доброго сердца</span></h1>
+<nav>
+<button class="round" id="flipBtn" aria-label="Сменить камеру" title="Сменить камеру" hidden><svg class="icon"><use href="#flip"/></svg></button>
+<button class="round" id="sound" aria-label="Выключить звук" title="Выключить звук"><svg class="icon"><use href="#audio"/></svg></button>
+<button class="round" id="info" aria-label="Как играть" title="Как играть"><svg class="icon"><use href="#help"/></svg></button>
+</nav>
+</header>
+<section id="stage" aria-label="Область сканирования">
+<div id="scope">
+<div class="mist"></div>
+<img class="bones" src="scan.png" alt="" draggable="false">
+<svg class="outline" viewBox="0 0 600 600"><path d="M245 42 Q245 87 198 101L145 128 Q30 124 25 181L5 514 M355 42Q355 87 402 101L455 128Q570 124 575 181L595 514M103 234Q90 309 122 475M497 234Q510 309 478 475" fill="none"/><path d="M278 300h44M300 278v44" stroke-dasharray="none"/></svg>
+<div id="target" aria-hidden="true"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="ruler"></i><i class="ruler r"></i></div>
+<div class="laser"></div>
+<div class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="love">
+<div id="beat">
+<svg id="ruby" viewBox="0 0 320 290" aria-hidden="true">
+<defs>
+<radialGradient id="red" cx=".46" cy=".35" r=".66"><stop stop-color="#ff5265"/><stop offset=".58" stop-color="#fb143e"/><stop offset=".88" stop-color="#c80139"/><stop offset="1" stop-color="#fc4861"/></radialGradient>
+<linearGradient id="rim" x2=".24" y2="1"><stop stop-color="#fff5ed"/><stop offset=".2" stop-color="#ffa9af"/><stop offset=".55" stop-color="#ff4367"/><stop offset="1" stop-color="#ffb6c4"/></linearGradient>
+<linearGradient id="shine" x2=".35" y2="1"><stop stop-color="white" stop-opacity=".85"/><stop offset=".5" stop-color="#ffafb7" stop-opacity=".35"/><stop offset="1" stop-color="#fb617e" stop-opacity="0"/></linearGradient>
+<filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+<path id="shape" d="M160 276C148 276 34 190 17 130C-13 25 101 -29 160 45C219 -29 333 25 303 130C286 190 172 276 160 276Z"/>
+</defs>
+<use href="#shape" stroke="#ff2445" stroke-width="18" filter="url(#halo)"/>
+<use href="#shape" fill="url(#red)" stroke="#ff264d" stroke-width="9"/>
+<use href="#shape" stroke="#ff8f9b" fill="none" stroke-width="9" filter="url(#soft)"/>
+<use href="#shape" stroke="url(#rim)" fill="none" stroke-width="3"/>
+<path fill="url(#shine)" d="M24 108C9 38 102 -13 149 48Q94 39 61 113C47 142 30 134 24 108M170 49C220 -16 316 39 295 116Q279 79 218 86Z"/>
+<path d="M40 65Q59 27 99 30M200 32Q234 15 265 40" fill="none" stroke="white" opacity=".8" stroke-linecap="round" stroke-width="7" filter="url(#soft)"/>
+<path d="M41 62Q52 42 73 35" fill="none" stroke="#fff" opacity=".93" stroke-linecap="round" stroke-width="6"/>
+<path d="M80 203L154 263Q161 268 179 251" fill="none" stroke="#ffb3bc" stroke-width="6" filter="url(#soft)"/>
+<g id="wave" stroke="white" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path id="ecg" d="M45 134H100L115 110L133 159L157 72L181 187L202 122L213 134H275"/><use href="#ecg" filter="url(#soft)" stroke-width="10"/></g>
+</svg></div>
+<div id="deed"><svg class="icon"><use href="#smile"/></svg><span id="caption" aria-live="polite"></span></div>
+</div>
+</div>
+</section>
+<footer>
+<div id="meter"><div id="fill"></div></div>
+<p id="hint" role="status">Наведите камеру на грудь человека</p>
+<div class="row"><button id="primary" class="main"><svg class="icon"><use href="#camera"/></svg><span>Включить камеру</span></button>
+<button id="secondary" class="second"><svg class="icon"><use href="#play"/></svg><span>Демо</span></button></div>
+</footer>
+</main>
+<dialog id="guide" aria-labelledby="heading"><h2 id="heading">Как играть</h2>
+<div id="rules"><ol>
+<li>Спросите, хочет ли человек поиграть. Включите камеру и разрешите доступ к ней.</li>
+<li>Совместите плечи с контуром. Держите телефон ровно пару секунд или нажмите «Сканировать».</li>
+<li>Прочитайте задание в сердце. Выполните его вместе, если оба хотите.</li>
+</ol>
+<small>Это игровой эффект. Задание выбирается случайно. Сканер срабатывает на неподвижный кадр. Камера не записывает видео и не отправляет изображение в интернет.</small></div>
+<p id="problem" hidden></p>
+<button class="second" id="photoBtn" style="width:100%;margin:4px 0 12px;min-height:50px">Сделать снимок</button><button id="ok" class="main">Понятно</button></dialog>
+<script src="camera.js"></script>
+</body></html>

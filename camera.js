@@ -51,7 +51,9 @@ function ui(next,hint,first,second){
  mode=next;app.dataset.state=mode;app.classList.toggle('live',!!stream||!!photoURL);app.classList.toggle('photo',!!photoURL);
  $('hint').textContent=hint;
  $('flipBtn').hidden=!stream||!['aim','result'].includes(mode);
- button(primary,...first);button(secondary,...second);
+ button(primary,...first);
+ secondary.hidden=!second;
+ if(second)button(secondary,...second);
  primary.disabled=['scan','loading'].includes(mode);
 }
 function resetTimers(){clearTimeout(timeout);clearInterval(watch);$('fill').style.transform='scaleX(0)'}
@@ -66,7 +68,7 @@ function disconnect(){
 }
 function home(){
  ++request;resetTimers();disconnect();
- ui('home','Наведите камеру на грудь человека',['camera','Включить камеру'],['play','Демо']);
+ ui('home','Наведите камеру на грудь человека',['camera','Включить камеру']);
 }
 function explain(problem=''){
  $('heading').textContent=problem?'Камера недоступна':'Как играть';
@@ -85,7 +87,7 @@ async function start(side='environment'){
   stream=s;
   const track=s.getVideoTracks()[0];
   facing=track.getSettings?.().facingMode||side;
-  track.onended=()=>{if(current===request){home();explain('Камера отключилась. Включите её ещё раз или попробуйте демо.')}};
+  track.onended=()=>{if(current===request){home();explain('Камера отключилась. Включите её ещё раз.')}};
   feed.srcObject=s;feed.muted=true;feed.style.transform=facing==='user'?'scaleX(-1)':'';
   await feed.play();
   if(current!==request)return;
@@ -94,12 +96,12 @@ async function start(side='environment'){
   if(current!==request)return;
   home();
   const reason={
-   NotAllowedError:'Откройте страницу в Safari или Chrome и разрешите доступ к камере в настройках сайта. Можно также выбрать «Демо».',
-   NotFoundError:'Браузер не нашёл камеру. Попробуйте другое устройство или нажмите «Демо».',
+   NotAllowedError:'Откройте страницу в Safari или Chrome и разрешите доступ к камере в настройках сайта.',
+   NotFoundError:'Браузер не нашёл камеру. Попробуйте другое устройство.',
    NotReadableError:'Закройте другие приложения, которые используют камеру, и попробуйте ещё раз.',
-   Unavailable:'Откройте игру по защищённой ссылке в Safari или Chrome. В окне предпросмотра камера может быть недоступна. Здесь можно выбрать «Демо».'
+   Unavailable:'Откройте игру по защищённой ссылке в Safari или Chrome. В окне предпросмотра камера может быть недоступна.'
   };
-  explain(reason[e.name]||'Попробуйте ещё раз в браузере телефона или выберите «Демо».');
+  explain(reason[e.name]||'Попробуйте ещё раз в браузере телефона.');
  }
 }
 function aim(){
@@ -148,9 +150,9 @@ primary.onclick=()=>{
  audioReady();
  if(mode==='home')start();
  else if(mode==='aim')scan();
- else if(mode==='result')stream?aim():photoURL?$('capture').click():scan();
+ else if(mode==='result')stream?aim():$('capture').click();
 };
-secondary.onclick=()=>{if(mode==='home'){audioReady();scan()}else home()};
+secondary.onclick=home;
 $('scope').onclick=()=>{if(mode==='aim'&&!photoURL){audioReady();scan()}};
 $('flipBtn').onclick=()=>start(facing==='user'?'environment':'user');
 $('sound').onclick=()=>{

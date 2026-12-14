@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Средняя школа №177 г. Минска">
 <meta name="theme-color" content="#030e1e">
 <title>Рентген доброго сердца</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff365a' d='M16 30C-16 9 9 -5 16 7C23 -5 48 9 16 30'/%3E%3C/svg%3E">
@@ -16,7 +17,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 [hidden]{display:none!important}
 svg{display:block;flex:none}
 .icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#app{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(env(safe-area-inset-top) + var(--edge)) max(env(safe-area-inset-right),var(--pad)) calc(env(safe-area-inset-bottom) + var(--edge) + 10px) max(env(safe-area-inset-left),var(--pad));background:radial-gradient(ellipse 52% 72% at 50% 46%,#09496a 0%,#062944 44%,#041529 76%,#030f20 100%)}
+#app{position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:calc(env(safe-area-inset-top) + var(--edge)) max(env(safe-area-inset-right),var(--pad)) calc(env(safe-area-inset-bottom) + clamp(10px,1.8vh,22px)) max(env(safe-area-inset-left),var(--pad));background:radial-gradient(ellipse 52% 72% at 50% 46%,#09496a 0%,#062944 44%,#041529 76%,#030f20 100%)}
 #feed,#still,.shade,.grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #feed,#still{object-fit:cover;opacity:0;z-index:-3}#still{touch-action:none}.photo #still{opacity:1}.photo #stage{touch-action:none;cursor:move}.photo #meter{display:none!important}.photo #scope{cursor:move!important}
 .live #feed{opacity:1}
@@ -79,6 +80,9 @@ nav{gap:12px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #deed .icon{width:20%;height:22%;stroke-width:1.7;margin-bottom:2%}
 #caption{white-space:pre-line}
+.school-credit{position:relative;z-index:3;justify-self:center;margin:clamp(12px,2vh,20px) 0 0;text-align:center;color:#b8d7e8;font-size:clamp(13px,1.1vw,16px);line-height:1.35;text-shadow:0 1px 4px #000b}
+.school-credit strong{color:#e2f5ff;font-weight:600;white-space:nowrap}
+.live .school-credit{color:#e3f2fb;text-shadow:0 1px 4px #001528,0 1px 8px #001528}
 footer{display:grid;justify-items:center;position:relative;z-index:3;gap:clamp(14px,2.5vh,24px)}
 #hint{font-size:clamp(17px,1.46vw,23px);line-height:1.25;font-weight:500;letter-spacing:-.018em;text-align:center;text-wrap:balance;margin:0;color:#eafaff}
 .live #hint,.live h1{text-shadow:0 2px 6px #000b}
@@ -133,7 +137,9 @@ dialog .main{min-height:52px;width:100%}
  header{position:absolute;left:18px;top:14px;right:18px;pointer-events:none}
  nav{pointer-events:auto}
  h1{font-size:16px;max-width:174px;gap:8px}#logo{width:32px}
- #stage{position:absolute;inset:8% 32% 8% 4%;margin:0}
+ #stage{position:absolute;inset:8% 32% calc(34px + env(safe-area-inset-bottom)) 4%;margin:0}
+ .school-credit{position:absolute;bottom:calc(7px + env(safe-area-inset-bottom));left:0;width:68%;margin:0;font-size:13px}
+ .live .school-credit{background:linear-gradient(90deg,transparent,#00152bd6 22% 78%,transparent);padding:3px 0}
  footer{position:absolute;top:55%;transform:translateY(-50%);right:2%;width:30%;gap:15px}
  .row{flex-direction:column;gap:9px}
  .main,.second{min-height:45px;padding:0 12px;gap:6px;font-size:15px;width:100%;max-width:240px}
@@ -214,6 +220,7 @@ dialog .main{min-height:52px;width:100%}
 <div class="row"><button id="primary" class="main"><svg class="icon"><use href="#camera"/></svg><span>Включить камеру</span></button>
 <button id="secondary" class="second" hidden><svg class="icon"><use href="#stop"/></svg><span>Выйти</span></button></div>
 </footer>
+<p class="school-credit">Разработчик: <strong>Средняя школа №177 г. Минска</strong></p>
 </main>
 <dialog id="guide" aria-labelledby="heading"><h2 id="heading">Как играть</h2>
 <div id="rules"><ol>
